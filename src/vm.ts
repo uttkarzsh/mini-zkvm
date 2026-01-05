@@ -2,9 +2,11 @@ import { p, MAX_BYTECODE_SIZE, MAX_STACK_SIZE, modInv } from "./utils";
 
 class State {
     stack: bigint[];    //stack
+    sp: number
 
     constructor(){
         this.stack = [];
+        this.sp = 0;
     }
 }
 
@@ -45,6 +47,7 @@ function execute_instruction(bytecode: number[], index:number, state: State): St
             }
             let val = BigInt(bytecode[index + 1]);
             state.stack.push(val);
+            state.sp += 1;
             break;
         }
     
@@ -55,6 +58,7 @@ function execute_instruction(bytecode: number[], index:number, state: State): St
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a + b) % p);
+            state.sp -= 1;
             break;
         }
 
@@ -65,6 +69,7 @@ function execute_instruction(bytecode: number[], index:number, state: State): St
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a + p - b) % p);
+            state.sp -= 1;
             break;
         }
 
@@ -75,6 +80,7 @@ function execute_instruction(bytecode: number[], index:number, state: State): St
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a * b) % p);
+            state.sp -= 1;
             break;
         }
 
@@ -86,6 +92,7 @@ function execute_instruction(bytecode: number[], index:number, state: State): St
             let b = state.stack.pop()!;
             let b_inv = modInv(b);
             state.stack.push((a * b_inv) % p);
+            state.sp -= 1;
             break;
         }
     

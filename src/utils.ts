@@ -1,6 +1,6 @@
 export const p: bigint = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
-export const MAX_BYTECODE_SIZE: number = 16;
-export const MAX_STACK_SIZE: number = 15;
+export const MAX_BYTECODE_SIZE: number = 20;
+export const MAX_STACK_SIZE: number = 10;
 
 
 export function valid_bytecode(bytecode: number[]): number[]{

@@ -1,5 +1,5 @@
-pub global MAX_STACK_SIZE: u32 = 5;
-pub global MAX_BYTECODE_SIZE: u32 = 10;
+pub global MAX_STACK_SIZE: u32 = 10;
+pub global MAX_BYTECODE_SIZE: u32 = 20;
 
 pub struct State {
     pub stack: [Field; MAX_STACK_SIZE],
