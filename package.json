@@ -1,0 +1,22 @@
+{
+  "name": "mini-zkvm",
+  "version": "1.0.0",
+  "description": "a simple toy zkvm written in typescript, which generates a verifiable proof of its execution",
+  "license": "ISC",
+  "author": "uttkarzsh",
+  "type": "commonjs",
+  "main": "index.ts",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tsx src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@aztec/bb.js": "3.0.0-nightly.20251104",
+    "@noir-lang/noir_js": "^1.0.0-beta.17"
+  }
+}
