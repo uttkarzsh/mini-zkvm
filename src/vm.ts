@@ -1,13 +1,10 @@
-const p: bigint = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
-const MAX_BYTECODE_SIZE: number = 15;
+import { p, MAX_BYTECODE_SIZE, MAX_STACK_SIZE, modInv } from "./utils";
 
 class State {
     stack: bigint[];    //stack
-    pc: number;     //program counter
 
     constructor(){
         this.stack = [];
-        this.pc = 0;
     }
 }
 
@@ -23,8 +20,8 @@ export class VM {
             if(bytecode.length > MAX_BYTECODE_SIZE){
                 throw new Error("Bytecode size limit exceeded");
             } else {
-                while(this.state.pc < bytecode.length){
-                    this.state = execute_instruction(bytecode, this.state);
+                for(let i = 0; i < MAX_BYTECODE_SIZE/2; i++){
+                    execute_instruction(bytecode, i*2, this.state);
                 }
             }
         } catch (error) {
@@ -35,21 +32,19 @@ export class VM {
 }
 
 
-function execute_instruction(bytecode: number[], state: State): State{
-    let opcode: number = bytecode[state.pc];
+function execute_instruction(bytecode: number[], index:number, state: State): State{
+    let opcode: number = bytecode[index];
 
     switch (opcode) {
         case 0x00:      //NOP
-            state.pc += 1;
             break;
 
         case 0x01: {      //PUSH
-            if(bytecode.length <= state.pc + 1){
-                throw new Error("Invalid PUSH: Argument not provided");
+            if(state.stack.length >= MAX_STACK_SIZE){
+                throw new Error("Invalid PUSH: Stack Overflow");
             }
-            let val = BigInt(bytecode[state.pc + 1]);
+            let val = BigInt(bytecode[index + 1]);
             state.stack.push(val);
-            state.pc += 2;
             break;
         }
     
@@ -60,7 +55,6 @@ function execute_instruction(bytecode: number[], state: State): State{
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a + b) % p);
-            state.pc += 1;
             break;
         }
 
@@ -71,7 +65,6 @@ function execute_instruction(bytecode: number[], state: State): State{
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a + p - b) % p);
-            state.pc += 1;
             break;
         }
 
@@ -82,7 +75,17 @@ function execute_instruction(bytecode: number[], state: State): State{
             let a = state.stack.pop()!;
             let b = state.stack.pop()!;
             state.stack.push((a * b) % p);
-            state.pc += 1;
+            break;
+        }
+
+        case 0x05:{      //DIV
+            if(state.stack.length < 2){
+                throw new Error("Invalid MUL: Not enough values on the stack")
+            }
+            let a = state.stack.pop()!;
+            let b = state.stack.pop()!;
+            let b_inv = modInv(b);
+            state.stack.push((a * b_inv) % p);
             break;
         }
     
@@ -91,16 +94,3 @@ function execute_instruction(bytecode: number[], state: State): State{
     }
     return state;
 }
-
-export function valid_bytecode(bytecode: number[]): number[]{
-    if (bytecode.length > MAX_BYTECODE_SIZE){
-        throw new Error("Bytecode too big already");
-    } else {
-        for (let i = bytecode.length; i < MAX_BYTECODE_SIZE; i++){
-            bytecode.push(0x00);
-        }
-    }
-
-    return bytecode;
-}
-
