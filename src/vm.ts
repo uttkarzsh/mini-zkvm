@@ -1,12 +1,13 @@
-import { p, MAX_BYTECODE_SIZE, MAX_STACK_SIZE, modInv } from "./utils";
+import { stat } from "node:fs";
+import { p, MAX_BYTECODE_SIZE, MAX_STACK_SIZE, modInv, ITERATIONS, pad_stack } from "./utils";
 
-class State {
+export class State {
     stack: bigint[];    //stack
     sp: number
 
-    constructor(){
-        this.stack = [];
-        this.sp = 0;
+    constructor(stack: bigint[], sp: number){
+        this.stack = stack;
+        this.sp = sp;
     }
 }
 
@@ -14,21 +15,34 @@ export class VM {
     state: State;
 
     constructor(){
-        this.state = new State();
+        this.state = new State([], 0);
     }
 
-    execute_bytecode(bytecode: number[]){
-        try{
-            if(bytecode.length > MAX_BYTECODE_SIZE){
-                throw new Error("Bytecode size limit exceeded");
-            } else {
-                for(let i = 0; i < MAX_BYTECODE_SIZE/2; i++){
-                    execute_instruction(bytecode, i*2, this.state);
-                }
-            }
-        } catch (error) {
-            console.log(error);
+    execute_bytecode(bytecode: number[], initial_state: State): {execution_trace: State[], final_state: State}{
+        let execution_trace: State[] = [];
+        execution_trace.push(new State([...initial_state.stack], initial_state.sp));
+
+        let state: State = initial_state;
+
+        console.log("initial state: ", initial_state);
+
+        for(let i = 0; i < ITERATIONS; i++){
+            state = execute_instruction(bytecode, i*2, state);
+            execution_trace.push( new State (
+                [...state.stack],
+                state.sp
+            ));
+            console.log("state at step", i, " : ", state);
         }
+
+        console.log("sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+        console.log(execution_trace);
+        console.log("sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+
+        let final_state: State = state;
+
+        return {execution_trace, final_state};
+
     }
 
 }
